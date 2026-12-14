@@ -25,6 +25,7 @@ ext {
 def springdocOpenapiStarterWebmvcUiVersion = '3.1.1'
 def mapstructVersion = '1.6.3'
 def lombokMapstructBindingVersion = '0.2.0'
+def logstashLogbackEncoderVersion = '8.1'
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
@@ -33,6 +34,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.cloud:spring-cloud-stream-binder-rabbit'
+    implementation "net.logstash.logback:logstash-logback-encoder:${logstashLogbackEncoderVersion}"
 
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocOpenapiStarterWebmvcUiVersion}"
 

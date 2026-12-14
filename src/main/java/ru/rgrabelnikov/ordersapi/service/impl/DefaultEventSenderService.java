@@ -7,10 +7,12 @@ import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageDeliveryException;
 import org.springframework.stereotype.Service;
+import ru.rgrabelnikov.ordersapi.dto.OrderCreatedEvent;
 import ru.rgrabelnikov.ordersapi.service.EventSenderService;
 
 import java.util.UUID;
 
+import static net.logstash.logback.argument.StructuredArguments.kv;
 import static org.springframework.cloud.function.cloudevent.CloudEventMessageUtils.AMQP_ATTR_PREFIX;
 
 @Slf4j
@@ -26,8 +28,8 @@ public class DefaultEventSenderService implements EventSenderService {
     private final StreamBridge streamBridge;
 
     @Override
-    public <T> void send(final T payload) {
-        final Message<T> message = CloudEventMessageBuilder.withData(payload)
+    public void send(final OrderCreatedEvent payload) {
+        final Message<OrderCreatedEvent> message = CloudEventMessageBuilder.withData(payload)
                 .setId(UUID.randomUUID().toString())
                 .setSource(SOURCE)
                 .setType(TYPE)
@@ -38,6 +40,9 @@ public class DefaultEventSenderService implements EventSenderService {
             log.error("Could not send message to Orders-Worker");
             throw new MessageDeliveryException(message, "Message was not sent to " + BINDING);
         }
-        log.info("Sent message to Orders-Worker");
+        log.info("Sent message to Orders-Worker",
+                kv("event", "message_sent"),
+                kv("order_id", payload.orderId()),
+                kv("queue", "evt.order.created"));
     }
 }

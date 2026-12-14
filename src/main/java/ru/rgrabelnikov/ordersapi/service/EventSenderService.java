@@ -1,6 +1,8 @@
 package ru.rgrabelnikov.ordersapi.service;
 
+import ru.rgrabelnikov.ordersapi.dto.OrderCreatedEvent;
+
 public interface EventSenderService {
 
-    <T> void send(final T payload);
+    void send(final OrderCreatedEvent payload);
 }

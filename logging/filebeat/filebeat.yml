@@ -1,0 +1,24 @@
+# Filebeat: читает JSON-логи контейнеров API и Worker из общего тома app-logs
+# (API и Worker пишут туда те же структурированные логи, что и в stdout).
+filebeat.inputs:
+  - type: filestream
+    id: orders-app-logs
+    paths:
+      - /orders-logs/*.json
+    parsers:
+      - ndjson:
+          target: ""            # разложить JSON-поля документа в корень, а не в message
+          overwrite_keys: true
+          add_error_key: true
+
+processors:
+  # Поле service (api/worker) уже приходит из логов; добавляем имя контейнера-источника
+  - add_fields:
+      target: ""
+      fields:
+        log_source: docker-app-logs
+
+output.logstash:
+  hosts: ["logstash:5044"]
+
+logging.level: info

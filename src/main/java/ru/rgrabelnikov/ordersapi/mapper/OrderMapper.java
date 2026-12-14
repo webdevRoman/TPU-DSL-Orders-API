@@ -39,7 +39,9 @@ public interface OrderMapper {
         );
     }
 
-    OrderCreatedEvent toCreatedEvent(OrderEntity order);
+    @Mapping(target = "orderId", source = "order.id")
+    @Mapping(target = "requestId", source = "requestId")
+    OrderCreatedEvent toCreatedEvent(OrderEntity order, String requestId);
 
     OrderStatsRs toStatsRs(Long ordersNew, Long ordersProcessing, Long ordersDone, OffsetDateTime lastProcessedAt);
 }

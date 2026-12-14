@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import ru.rgrabelnikov.ordersapi.configuration.RequestLoggingFilter;
 import ru.rgrabelnikov.ordersapi.domain.OrderEntity;
 import ru.rgrabelnikov.ordersapi.dto.OrderCreateRq;
 import ru.rgrabelnikov.ordersapi.dto.OrderCreatedEvent;
@@ -44,7 +45,7 @@ public class OrderController {
             final OrderEntity order = mapper.toEntity(request);
             final OrderEntity savedOrder = orderService.create(order);
 
-            final OrderCreatedEvent event = mapper.toCreatedEvent(savedOrder);
+            final OrderCreatedEvent event = mapper.toCreatedEvent(savedOrder, RequestLoggingFilter.currentRequestId());
             eventSenderService.send(event);
 
             metricsService.incrementRequestsTotalCounter(HttpStatus.CREATED);

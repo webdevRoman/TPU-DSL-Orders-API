@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Структурированные JSON-логи (одна запись = один JSON-объект):
+  - CONSOLE: в stdout контейнера (docker logs);
+  - FILE:    в /app/logs/api.json — общий том app-logs, который читает Filebeat
+             (прямой сбор stdout-логов контейнеров через /var/lib/docker не работает
+             на Docker Desktop, поэтому те же JSON-логи дублируются в файл).
+  Поле service добавляется автоматически, requestId попадает из MDC.
+-->
+<configuration>
+
+    <property name="LOG_SERVICE" value="${LOG_SERVICE:-api}"/>
+    <property name="LOG_PATH" value="${LOG_PATH:-/app/logs}"/>
+
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>request_id</includeMdcKeyName>
+            <customFields>{"service":"${LOG_SERVICE}"}</customFields>
+            <timestampPattern>yyyy-MM-dd'T'HH:mm:ss.SSSXXX</timestampPattern>
+        </encoder>
+    </appender>
+
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/${LOG_SERVICE}.json</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_PATH}/${LOG_SERVICE}-%d{yyyy-MM-dd}.%i.json</fileNamePattern>
+            <maxFileSize>10MB</maxFileSize>
+            <maxHistory>3</maxHistory>
+        </rollingPolicy>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>request_id</includeMdcKeyName>
+            <customFields>{"service":"${LOG_SERVICE}"}</customFields>
+            <timestampPattern>yyyy-MM-dd'T'HH:mm:ss.SSSXXX</timestampPattern>
+        </encoder>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+    </root>
+
+    <logger name="ru.rgrabelnikov.ordersapi" level="DEBUG"/>
+
+</configuration>
