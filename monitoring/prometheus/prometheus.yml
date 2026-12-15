@@ -2,6 +2,16 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
+# Правила оповещений (ЛБ3)
+rule_files:
+  - alerts.yml
+
+# Отправка сработавших правил в Alertmanager
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [ 'alertmanager:9093' ]
+
 # Долгое хранение: Prometheus пишет все собранные метрики в VictoriaMetrics
 remote_write:
   - url: http://victoriametrics:8428/api/v1/write

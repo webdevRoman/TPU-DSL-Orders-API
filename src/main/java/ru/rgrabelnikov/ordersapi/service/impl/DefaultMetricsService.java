@@ -27,7 +27,7 @@ public class DefaultMetricsService implements MetricsService {
         Counter.builder("http.requests")
                 .description("Сколько запросов обработало API")
                 .tags("method", rq.getMethod())
-                .tags("route,", rq.getRequestURI())
+                .tags("route", rq.getRequestURI())
                 .tags("status", String.valueOf(status.value()))
                 .register(meterRegistry)
                 .increment();

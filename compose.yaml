@@ -47,7 +47,7 @@ services:
     environment:
       - 'JDBC_URL=jdbc:postgresql://postgres:5432/orders_db'
       - 'RABBITMQ_URL=rabbitmq:5672'
-      - 'PROCESSING_DELAY_MS=3000'
+      - 'PROCESSING_DELAY_MS=500'
       - 'LOG_SERVICE=worker'
     volumes:
       - app-logs:/app/logs
@@ -121,11 +121,34 @@ services:
       - '--web.enable-lifecycle'
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - prometheus-data:/prometheus
     ports:
       - "9090:9090"
     depends_on:
       - victoriametrics
+      - alertmanager
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: dso-orders-alertmanager
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "9093:9093"
+
+  grafana:
+    image: grafana/grafana-oss:12.3.1
+    container_name: dso-orders-grafana
+    environment:
+      - 'GF_SECURITY_ADMIN_USER=admin'
+      - 'GF_SECURITY_ADMIN_PASSWORD=admin'
+    volumes:
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
 
   victoriametrics:
     image: victoriametrics/victoria-metrics:v1.153.0
@@ -197,3 +220,4 @@ volumes:
   victoriametrics-data:
   elasticsearch-data:
   app-logs:
+  grafana-data:
